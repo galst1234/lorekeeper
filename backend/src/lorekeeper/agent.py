@@ -23,7 +23,7 @@ type EventStreamHandler = Callable[[Any, AsyncIterable[AgentStreamEvent]], Corou
 class ModelChoice(StrEnum):
     GPT6_LUNA = "gpt-6-luna"
     GPT61_TERRA = "gpt-6.1-terra"
-    GPT62_SOL = "gpt-6.2-sol"
+    GPT61_SOL = "gpt-6.1-sol"
 
 
 class ReasoningEffort(StrEnum):
@@ -58,8 +58,8 @@ MODEL_METADATA: dict[ModelChoice, dict[str, str]] = {
         "color": "#7a3a10",
         "default_reasoning": ReasoningEffort.MEDIUM,
     },
-    ModelChoice.GPT62_SOL: {
-        "name": "GPT-6.2 sol $x20",
+    ModelChoice.GPT61_SOL: {
+        "name": "GPT-6.1 sol $x20",
         "description": "Most capable - best for nuanced analysis and deep lore dives",
         "color": "#FF0000",
         "default_reasoning": ReasoningEffort.MEDIUM,
