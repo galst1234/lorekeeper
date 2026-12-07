@@ -47,19 +47,19 @@ REASONING_METADATA: dict[ReasoningEffort, dict[str, str]] = {
 
 MODEL_METADATA: dict[ModelChoice, dict[str, str]] = {
     ModelChoice.GPT6_LUNA: {
-        "name": "GPT-6 luna",
+        "name": "GPT-6 luna $",
         "description": "Fast and efficient - great for everyday lore lookups",
         "color": "#16141a",
         "default_reasoning": ReasoningEffort.LOW,
     },
     ModelChoice.GPT61_TERRA: {
-        "name": "GPT-6.1 terra",
+        "name": "GPT-6.1 terra $x10",
         "description": "Smarter reasoning for complex or multi-part questions",
         "color": "#7a3a10",
         "default_reasoning": ReasoningEffort.MEDIUM,
     },
     ModelChoice.GPT62_SOL: {
-        "name": "GPT-6.2 sol",
+        "name": "GPT-6.2 sol $x20",
         "description": "Most capable - best for nuanced analysis and deep lore dives",
         "color": "#FF0000",
         "default_reasoning": ReasoningEffort.MEDIUM,
