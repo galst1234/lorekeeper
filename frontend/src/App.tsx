@@ -42,12 +42,15 @@ interface SkillOption {
 }
 
 const SHOW_SKILL_HINT = true;
-const DEFAULT_MODEL = "gpt-5.6-luna";
-const LEGACY_MODEL_MIGRATIONS: Record<string, string> = {
-  "gpt-5-mini-2025-08-07": DEFAULT_MODEL,
-  "gpt-5.4-nano-2026-03-17": DEFAULT_MODEL,
-  "gpt-5.4-mini-2026-03-17": DEFAULT_MODEL,
-  "gpt-5.4-2026-03-05": DEFAULT_MODEL,
+const DEFAULT_MODEL = "gpt-6-luna";
+const LEGACY_MODEL_MIGRATIONS: Record<string, { model: string; reasoningEffort?: string }> = {
+  "gpt-5-mini-2025-08-07": { model: DEFAULT_MODEL, reasoningEffort: "low" },
+  "gpt-5.4-nano-2026-03-17": { model: DEFAULT_MODEL, reasoningEffort: "low" },
+  "gpt-5.4-mini-2026-03-17": { model: DEFAULT_MODEL, reasoningEffort: "low" },
+  "gpt-5.4-2026-03-05": { model: DEFAULT_MODEL, reasoningEffort: "low" },
+  "gpt-5.6-luna": { model: "gpt-6-luna" },
+  "gpt-5.6-terra": { model: "gpt-6.1-terra" },
+  "gpt-5.6-sol": { model: "gpt-6.2-sol" },
 };
 
 const URL_REGEX = /(https?:\/\/[^\s<>"')\]]+)/g;
@@ -297,9 +300,11 @@ function getOrCreateModel() {
   if (!stored) return DEFAULT_MODEL;
   const migrated = LEGACY_MODEL_MIGRATIONS[stored];
   if (migrated) {
-    localStorage.setItem("lorekeeper_model", migrated);
-    localStorage.setItem("lorekeeper_reasoning_effort", "low");
-    return migrated;
+    localStorage.setItem("lorekeeper_model", migrated.model);
+    if (migrated.reasoningEffort) {
+      localStorage.setItem("lorekeeper_reasoning_effort", migrated.reasoningEffort);
+    }
+    return migrated.model;
   }
   return stored;
 }
