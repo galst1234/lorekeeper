@@ -21,9 +21,9 @@ type EventStreamHandler = Callable[[Any, AsyncIterable[AgentStreamEvent]], Corou
 
 
 class ModelChoice(StrEnum):
-    GPT56_LUNA = "gpt-5.6-luna"
-    GPT56_TERRA = "gpt-5.6-terra"
-    GPT56_SOL = "gpt-5.6-sol"
+    GPT6_LUNA = "gpt-6-luna"
+    GPT61_TERRA = "gpt-6.1-terra"
+    GPT61_SOL = "gpt-6.1-sol"
 
 
 class ReasoningEffort(StrEnum):
@@ -46,20 +46,20 @@ REASONING_METADATA: dict[ReasoningEffort, dict[str, str]] = {
 
 
 MODEL_METADATA: dict[ModelChoice, dict[str, str]] = {
-    ModelChoice.GPT56_LUNA: {
-        "name": "GPT-5.6 luna $",
+    ModelChoice.GPT6_LUNA: {
+        "name": "GPT-6 luna $",
         "description": "Fast and efficient - great for everyday lore lookups",
         "color": "#16141a",
         "default_reasoning": ReasoningEffort.LOW,
     },
-    ModelChoice.GPT56_TERRA: {
-        "name": "GPT-5.6 terra $x2.5",
+    ModelChoice.GPT61_TERRA: {
+        "name": "GPT-6.1 terra $x10",
         "description": "Smarter reasoning for complex or multi-part questions",
         "color": "#7a3a10",
         "default_reasoning": ReasoningEffort.MEDIUM,
     },
-    ModelChoice.GPT56_SOL: {
-        "name": "GPT-5.6 sol $x5",
+    ModelChoice.GPT61_SOL: {
+        "name": "GPT-6.1 sol $x20",
         "description": "Most capable - best for nuanced analysis and deep lore dives",
         "color": "#FF0000",
         "default_reasoning": ReasoningEffort.MEDIUM,
@@ -218,7 +218,7 @@ def create_agent() -> Agent:
         init_timeout=60,
     )
 
-    model = build_model(ModelChoice.GPT56_LUNA)
+    model = build_model(ModelChoice.GPT6_LUNA)
 
     return Agent(
         model=model,

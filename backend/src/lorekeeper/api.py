@@ -72,7 +72,7 @@ agent = LoreKeeperAgent()
 class ChatRequest(BaseModel):
     message: str
     session_id: str = ""
-    model: ModelChoice = ModelChoice.GPT56_LUNA
+    model: ModelChoice = ModelChoice.GPT6_LUNA
     reasoning_effort: ReasoningEffort = ReasoningEffort.LOW
 
 

@@ -42,12 +42,15 @@ interface SkillOption {
 }
 
 const SHOW_SKILL_HINT = true;
-const DEFAULT_MODEL = "gpt-5.6-luna";
+const DEFAULT_MODEL = "gpt-6-luna";
 const LEGACY_MODEL_MIGRATIONS: Record<string, string> = {
   "gpt-5-mini-2025-08-07": DEFAULT_MODEL,
   "gpt-5.4-nano-2026-03-17": DEFAULT_MODEL,
   "gpt-5.4-mini-2026-03-17": DEFAULT_MODEL,
   "gpt-5.4-2026-03-05": DEFAULT_MODEL,
+  "gpt-5.6-luna": "gpt-6-luna",
+  "gpt-5.6-terra": "gpt-6.1-terra",
+  "gpt-5.6-sol": "gpt-6.1-sol",
 };
 
 const URL_REGEX = /(https?:\/\/[^\s<>"')\]]+)/g;

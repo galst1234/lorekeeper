@@ -90,7 +90,7 @@ cd /d/dev/lorekeeper/backend && uv run pre-commit run --all-files
 - Wiki pages have `"title"` in metadata; characters have `"name"`
 
 ### Model Configuration
-Default model is OpenAI (`gpt-5.4-nano-2026-03-17`). Groq (Llama 4 Scout 17B, token-sensitive) and OpenRouter are alternatives. Local Ollama is also supported. Model is selected via env vars in `config.py`.
+The chat and CLI default to OpenAI `gpt-6-luna`; the chat UI also offers `gpt-6.1-terra` and `gpt-6.1-sol`. The `OPENAI_MODEL` setting in `config.py` does not control these selections.
 
 ### Logging
 Root logger is set to WARNING; app logger to DEBUG. Noisy loggers that must be silenced: `httpcore`, `httpx`, `groq`, `mcp`, `asyncio`.
