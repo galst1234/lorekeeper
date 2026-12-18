@@ -20,6 +20,7 @@ from pydantic_ai import (
     PartDeltaEvent,
     PartEndEvent,
     PartStartEvent,
+    TextPartDelta,
     ThinkingPartDelta,
     ToolCallPartDelta,
 )
@@ -213,6 +214,12 @@ async def _collect_agent_events(  # ruff:ignore[complex-structure, too-many-bran
                 for bt, si, _ in state.open_parts.values():
                     await queue.put(json.dumps({"type": f"{bt}_end", "index": si}))
                 state.open_parts.clear()
+                if event.part.content:
+                    await queue.put(json.dumps({"type": "text_delta", "delta": event.part.content}))
+
+        elif isinstance(event, PartDeltaEvent) and isinstance(event.delta, TextPartDelta):
+            if event.delta.content_delta:
+                await queue.put(json.dumps({"type": "text_delta", "delta": event.delta.content_delta}))
 
         elif isinstance(event, PartEndEvent):
             if event.index in state.open_parts and state.open_parts[event.index][0] == "thinking":
@@ -305,21 +312,16 @@ async def _run_agent_task(  # ruff:ignore[too-many-arguments]
     async def _handler(_ctx: object, evts: AsyncIterable[AgentStreamEvent]) -> None:
         await _collect_agent_events(queue, _ctx, evts, state)
 
-    stream_ref: object = None
     try:  # ruff:ignore[too-many-statements-in-try-clause]
-        async with agent_instance.chat_stream(
+        result = await agent_instance.chat(
             session_id,
             message,
             model=run_model,
             model_settings=run_settings,
             event_stream_handler=_handler,
-        ) as stream:
-            stream_ref = stream
-            async for delta in stream.stream_text(delta=True):
-                if delta:
-                    await queue.put(json.dumps({"type": "text_delta", "delta": delta}))
+        )
         try:  # ruff:ignore[too-many-statements-in-try-clause]
-            usage = stream_ref.usage  # type: ignore[union-attr]
+            usage = result.usage
             model_label = getattr(run_model, "model_name", str(run_model))
             if getattr(usage, "input_tokens", None):
                 _token_counter.add(usage.input_tokens, {"model": model_label, "type": "input"})

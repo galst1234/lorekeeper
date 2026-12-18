@@ -1,13 +1,12 @@
 import asyncio
 import logging
 import os
-from collections.abc import AsyncIterable, AsyncIterator, Callable, Coroutine
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterable, Callable, Coroutine
 from enum import StrEnum
 from typing import Any
 
 import openai
-from pydantic_ai import Agent, AgentStreamEvent
+from pydantic_ai import Agent, AgentRunResult, AgentStreamEvent
 from pydantic_ai.capabilities import Instrumentation
 from pydantic_ai.mcp import MCPToolset
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart
@@ -123,8 +122,7 @@ class LoreKeeperAgent:
         ):
             self._active_skills.pop(session_id, None)
 
-    @asynccontextmanager
-    async def chat_stream(
+    async def chat(
         self,
         session_id: str,
         message: str,
@@ -132,19 +130,23 @@ class LoreKeeperAgent:
         model: OpenAIResponsesModel,
         model_settings: OpenAIResponsesModelSettings,
         event_stream_handler: EventStreamHandler = None,
-    ) -> AsyncIterator[Any]:
-        """Stream a chat response, handling skill dispatch and history management."""
-        async with create_agent().run_stream(
+    ) -> AgentRunResult[str]:
+        """Run a chat turn to completion, streaming events through event_stream_handler.
+
+        Uses `run` rather than `run_stream`: `run_stream` treats the first text part as the final output, so a
+        response like "I'll check that..." + tool calls ends the run with the tool calls never executed. Since we
+        chain turns via `previous_response_id`, those dangling calls then make OpenAI reject the next turn with
+        "No tool output found for function call".
+        """
+        result = await create_agent().run(
             user_prompt=self._resolve_user_prompt(session_id, message),
             model=model,
             model_settings=self._build_model_settings(session_id, model_settings),
             instructions=self._build_instructions(session_id),
             event_stream_handler=event_stream_handler,
-        ) as stream:
-            try:
-                yield stream
-            finally:
-                self._finalize(session_id, stream.all_messages())
+        )
+        self._finalize(session_id, result.all_messages())
+        return result
 
 
 logging.basicConfig(
